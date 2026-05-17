@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>MoMo Subscription OS — Prototype</title>
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pink:#d72f8b;--pink-d:#b5246f;--pink-l:#fce4f3;--pink-bg:#fdf6fb;
+  --pink-g:linear-gradient(135deg,#d72f8b 0%,#e8527a 100%);
+  --ok:#10b981;--ok-bg:#d1fae5;--warn:#f59e0b;--warn-bg:#fef3c7;
+  --err:#ef4444;--err-bg:#fee2e2;--blue:#3b82f6;--blue-bg:#eff6ff;
+  --t1:#111827;--t2:#6b7280;--t3:#9ca3af;
+  --bg:#f5f5f7;--card:#fff;--bd:#e5e7eb;
+  --sh:0 2px 12px rgba(0,0,0,.08);--sh-sm:0 1px 4px rgba(0,0,0,.06);
+  --r:16px;--r-sm:8px;--r-lg:20px;
+}
+body{
+  font-family:'Helvetica Neue',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 100%);
+  display:flex;justify-content:center;align-items:center;
+  min-height:100vh;overflow:hidden;-webkit-font-smoothing:antialiased;
+}
+.phone{
+  width:390px;height:844px;background:var(--bg);
+  border-radius:50px;overflow:hidden;position:relative;
+  box-shadow:0 0 0 12px #1e293b,0 30px 80px rgba(0,0,0,.7),inset 0 0 0 2px #334155;
+  display:flex;flex-direction:column;
+}
+.sbar{height:44px;background:#fff;display:flex;align-items:center;
+  justify-content:space-between;padding:0 24px;flex-shrink:0;font-size:12px;font-weight:600;color:var(--t1);}
+.sbar .time{font-size:15px;font-weight:800}
+.screen{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.bnav{height:68px;background:#fff;border-top:1px solid var(--bd);display:flex;align-items:stretch;flex-shrink:0;padding-bottom:4px}
+.nitem{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  cursor:pointer;border:none;background:none;padding:8px 4px;font-family:inherit}
+.nitem .ni{font-size:20px;line-height:1}
+.nitem .nl{font-size:10px;font-weight:500;color:var(--t3)}
+.nitem.act .nl{color:var(--pink);font-weight:700}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh-sm)}
+.badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap;gap:3px}
+.bg{background:var(--ok-bg);color:#065f46}.bo{background:var(--warn-bg);color:#92400e}
+.br{background:var(--err-bg);color:#991b1b}.bb{background:var(--blue-bg);color:#1d4ed8}
+.bp{background:var(--pink-l);color:var(--pink-d)}.bgr{background:#f3f4f6;color:#6b7280}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 20px;
+  border-radius:13px;font-size:14px;font-weight:700;cursor:pointer;border:none;font-family:inherit;transition:all .15s}
+.btn-p{background:var(--pink-g);color:#fff;width:100%;box-shadow:0 4px 14px rgba(215,47,139,.35)}
+.btn-g{background:var(--bg);color:var(--t1);border:1.5px solid var(--bd)}
+.chip{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap;
+  cursor:pointer;border:1.5px solid var(--bd);background:#fff;color:var(--t2);font-family:inherit;transition:all .15s;flex-shrink:0}
+.chip.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 6px}
+.chips::-webkit-scrollbar{display:none}
+.hscroll{display:flex;gap:12px;overflow-x:auto;padding:4px 16px 8px;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+.topbar{background:#fff;padding:12px 16px 14px;display:flex;align-items:center;gap:12px;
+  border-bottom:1px solid var(--bd);flex-shrink:0}
+.back{width:32px;height:32px;display:flex;align-items:center;justify-content:center;
+  background:var(--bg);border-radius:50%;border:none;cursor:pointer;font-size:18px;flex-shrink:0;line-height:1}
+.sbar-i{display:flex;gap:5px;align-items:center}
+.inp{width:100%;padding:12px 14px;border:1.5px solid var(--bd);border-radius:12px;font-size:14px;
+  font-family:inherit;color:var(--t1);background:#fff;outline:none}
+.inp:focus{border-color:var(--pink)}
+.inp.err{border-color:var(--err)}
+.searchbar{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:12px;
+  padding:10px 14px;border:1.5px solid transparent}
+.searchbar:focus-within{border-color:var(--pink);background:#fff}
+.searchbar input{flex:1;border:none;background:none;font-size:14px;font-family:inherit;color:var(--t1);outline:none}
+.overlay{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:100;display:flex;align-items:flex-end;animation:fi .2s}
+.sheet{width:100%;background:#fff;border-radius:24px 24px 0 0;padding:0 20px 32px;animation:su .25s ease-out;max-height:90%;overflow-y:auto}
+.shandle{width:36px;height:4px;background:var(--bd);border-radius:2px;margin:12px auto 20px}
+.toast{position:absolute;bottom:80px;left:16px;right:16px;background:#111827;color:#fff;
+  padding:12px 16px;border-radius:12px;font-size:13px;font-weight:500;z-index:200;
+  animation:su .25s ease-out,fo .3s 2.2s forwards;display:flex;align-items:center;gap:8px}
+.stars{display:flex;gap:2px}.star{font-size:12px}.sf{color:#fbbf24}.se{color:#d1d5db}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+@keyframes su{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes fo{from{opacity:1}to{opacity:0}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+/* ═══════════════════════════════════════
+   MOCK DATA
+═══════════════════════════════════════ */
+const BALANCE = 45000;
+const TODAY = new Date('2026-05-17');
+const fmt = n => n >= 1000000 ? (n/1e6).toFixed(1).replace('.0','')+'M đ' : n >= 1000 ? Math.round(n/1000)+'K đ' : n.toLocaleString('vi-VN')+'đ';
+const fmtFull = n => n.toLocaleString('vi-VN')+'đ';
+const fmtDate = d => { const dt=new Date(d); return `${dt.getDate()}/${dt.getMonth()+1}/${dt.getFullYear()}` };
+const days = d => Math.ceil((new Date(d)-TODAY)/(864e5));
+
+const SUBS = [
+  {id:1,name:'iCloud',cat:'App Store',price:19000,cycle:'monthly',cl:'tháng',
+    next:new Date('2026-05-19'),status:'upcoming',icon:'☁️',color:'#0071e3',bg:'#e8f0fb',
+    src:'Ví MoMo',start:new Date('2024-01-15'),total:19000*17,yr:19000*5,mo:17,rate:100,
+    tx:[{id:1,date:new Date('2026-04-19'),amt:19000,ok:true},{id:2,date:new Date('2026-03-19'),amt:19000,ok:true},
+        {id:3,date:new Date('2026-02-19'),amt:19000,ok:true},{id:4,date:new Date('2026-01-19'),amt:19000,ok:true}]},
+  {id:2,name:'Spotify',cat:'Giải trí & OTT',price:59000,cycle:'monthly',cl:'tháng',
+    next:new Date('2026-05-20'),status:'warning',icon:'🎵',color:'#1db954',bg:'#e8f8ee',
+    src:'Ví MoMo',start:new Date('2023-08-20'),total:59000*22,yr:59000*5,mo:22,rate:95,
+    tx:[{id:1,date:new Date('2026-04-20'),amt:59000,ok:true},{id:2,date:new Date('2026-03-20'),amt:59000,ok:true},
+        {id:3,date:new Date('2026-02-20'),amt:59000,ok:false},{id:4,date:new Date('2026-02-21'),amt:59000,ok:true}]},
+  {id:3,name:'Netflix',cat:'Giải trí & OTT',price:79000,cycle:'monthly',cl:'tháng',
+    next:new Date('2026-06-03'),status:'active',icon:'🎬',color:'#e50914',bg:'#fde8e8',
+    src:'Ví MoMo',start:new Date('2022-04-03'),total:79000*26,yr:79000*5,mo:26,rate:100,
+    tx:[{id:1,date:new Date('2026-05-03'),amt:79000,ok:true},{id:2,date:new Date('2026-04-03'),amt:79000,ok:true}]},
+  {id:4,name:'YouTube Premium',cat:'Giải trí & OTT',price:79000,cycle:'monthly',cl:'tháng',
+    next:new Date('2026-06-10'),status:'active',icon:'▶️',color:'#ff0000',bg:'#fde8e8',
+    src:'Ví MoMo',start:new Date('2024-06-10'),total:79000*12,yr:79000*5,mo:12,rate:100,
+    tx:[{id:1,date:new Date('2026-05-10'),amt:79000,ok:true},{id:2,date:new Date('2026-04-10'),amt:79000,ok:true}]},
+  {id:5,name:'Duolingo Plus',cat:'Học tập',price:99000,cycle:'monthly',cl:'tháng',
+    next:new Date('2026-07-15'),status:'active',icon:'🦉',color:'#58cc02',bg:'#edf9e0',
+    src:'Ví MoMo',start:new Date('2025-07-15'),total:99000*10,yr:99000*5,mo:10,rate:100,
+    tx:[{id:1,date:new Date('2026-04-15'),amt:99000,ok:true},{id:2,date:new Date('2026-03-15'),amt:99000,ok:true}]},
+  {id:6,name:'Canva Pro',cat:'Năng suất',price:199000,cycle:'yearly',cl:'năm',
+    next:new Date('2026-10-01'),status:'active',icon:'🎨',color:'#7d2ae8',bg:'#f3e8ff',
+    src:'Ví MoMo',start:new Date('2024-10-01'),total:199000*2,yr:199000,mo:20,rate:100,
+    tx:[{id:1,date:new Date('2025-10-01'),amt:199000,ok:true}]},
+];
+const MONTHLY = SUBS.reduce((s,sub)=>{
+  if(sub.cycle==='yearly') return s+Math.round(sub.price/12);
+  return s+sub.price;
+},0);
+
+const ALERTS = [
+  {id:'a1',type:'low',title:'Spotify gia hạn trong 3 ngày',desc:'Ví còn 45.000đ, cần thêm 14.000đ để đủ 59.000đ.',cta:'Nạp tiền ngay',icon:'⚠️',clr:'#f59e0b',bg:'#fef3c7',subId:2},
+  {id:'a2',type:'trial',title:'Trial CapCut Pro hết hạn ngày mai',desc:'Sẽ tự động charge 35.000đ/tháng. Tiếp tục hay hủy?',cta:'Xem ngay',icon:'⏰',clr:'#d72f8b',bg:'#fce4f3',subId:null},
+  {id:'a3',type:'new',title:'Phát hiện subscription mới',desc:'MoMo thấy bạn dùng Adobe Express 55.000đ/tháng.',cta:'Thêm vào',icon:'✨',clr:'#3b82f6',bg:'#eff6ff',subId:null},
+];
+const DETECTED = [
+  {id:'d1',name:'Canva Pro',icon:'🎨',bg:'#f3e8ff',amt:199000,freq:'Hàng năm',last:new Date('2025-10-01'),conf:'high',cat:'Năng suất',added:false,excl:false},
+  {id:'d2',name:'Adobe Express',icon:'📸',bg:'#fde8e8',amt:55000,freq:'Hàng tháng',last:new Date('2026-04-15'),conf:'high',cat:'Năng suất',added:false,excl:false},
+  {id:'d3',name:'Notion Pro',icon:'📝',bg:'#f3f4f6',amt:45000,freq:'Hàng tháng',last:new Date('2026-05-01'),conf:'medium',cat:'Năng suất',added:false,excl:false},
+];
+const DISCOVER = [
+  {id:'s1',name:'Netflix',cat:'Giải trí & OTT',icon:'🎬',bg:'#fde8e8',price:'79K–199K',rating:4.8,cnt:12400,renew:78,hot:true,linked:true},
+  {id:'s2',name:'Spotify',cat:'Giải trí & OTT',icon:'🎵',bg:'#e8f8ee',price:'59K–149K',rating:4.6,cnt:9800,renew:72,hot:false,linked:true},
+  {id:'s3',name:'iCloud',cat:'App Store',icon:'☁️',bg:'#e8f0fb',price:'19K–99K',rating:4.9,cnt:18200,renew:89,hot:false,linked:true},
+  {id:'s4',name:'YouTube Premium',cat:'Giải trí & OTT',icon:'▶️',bg:'#fde8e8',price:'79K',rating:4.7,cnt:11000,renew:75,hot:true,linked:true},
+  {id:'s5',name:'Duolingo Plus',cat:'Học tập',icon:'🦉',bg:'#edf9e0',price:'99K–799K',rating:3.9,cnt:4200,renew:51,hot:false,linked:false},
+  {id:'s6',name:'Canva Pro',cat:'Năng suất',icon:'🎨',bg:'#f3e8ff',price:'199K/năm',rating:4.5,cnt:6700,renew:68,hot:true,linked:false},
+  {id:'s7',name:'Apple TV+',cat:'Giải trí & OTT',icon:'📺',bg:'#f5f5f7',price:'79K',rating:4.2,cnt:3100,renew:58,hot:false,linked:false},
+  {id:'s8',name:'Disney+',cat:'Giải trí & OTT',icon:'✨',bg:'#e8ecfd',price:'99K',rating:4.3,cnt:5600,renew:62,hot:false,linked:true},
+  {id:'s9',name:'Google One',cat:'App Store',icon:'🔵',bg:'#e8f0fb',price:'29K–99K',rating:4.7,cnt:8900,renew:82,hot:false,linked:true},
+  {id:'s10',name:'Microsoft 365',cat:'Năng suất',icon:'💼',bg:'#fde8e8',price:'89K',rating:4.4,cnt:3800,renew:65,hot:false,linked:false},
+  {id:'s11',name:'Notion Pro',cat:'Năng suất',icon:'📝',bg:'#f3f4f6',price:'45K',rating:4.3,cnt:2900,renew:61,hot:true,linked:false},
+  {id:'s12',name:'Liên Quân VIP',cat:'Game',icon:'⚔️',bg:'#f3e8ff',price:'29K–99K',rating:3.7,cnt:7200,renew:42,hot:true,linked:true},
+  {id:'s13',name:'PUBG Mobile',cat:'Game',icon:'🎮',bg:'#fef3c7',price:'39K–199K',rating:3.5,cnt:5400,renew:38,hot:false,linked:true},
+  {id:'s14',name:'Clevr',cat:'Học tập',icon:'📚',bg:'#fef3c7',price:'99K',rating:4.1,cnt:1200,renew:63,hot:false,linked:false},
+  {id:'s15',name:'Adobe CC',cat:'Năng suất',icon:'🖌️',bg:'#fde8e8',price:'299K',rating:4.1,cnt:2100,renew:55,hot:false,linked:false},
+];
+const CATS = ['Tất cả','App Store','Giải trí & OTT','Game','Học tập','Năng suất'];
+
+/* ═══════════════════════════════════════
+   HELPERS
+═══════════════════════════════════════ */
+function Stars({r}){return <div className="stars">{[1,2,3,4,5].map(i=><span key={i} className={`star ${i<=Math.round(r)?'sf':'se'}`}>★</span>)}</div>}
+function useToast(){
+  const [t,setT]=useState(null);
+  const show=msg=>{setT(msg);setTimeout(()=>setT(null),2500)};
+  const Toast=t?<div className="toast"><span>✅</span>{t}</div>:null;
+  return [Toast,show];
+}
+function Avatar({icon,bg,size=44}){
+  return <div style={{width:size,height:size,borderRadius:size*.28,background:bg,display:'flex',alignItems:'center',justifyContent:'center',fontSize:size*.52,flexShrink:0}}>{icon}</div>
+}
+
+/* ═══════════════════════════════════════
+   APP SHELL
+═══════════════════════════════════════ */
+const TABS = [
+  {id:'home',  icon:'🏠', label:'Trang chủ'},
+  {id:'disc',  icon:'🔍', label:'Khám phá'},
+  {id:'cal',   icon:'📅', label:'Lịch'},
+  {id:'dash',  icon:'📊', label:'Quản lý'},
+];
+const STACK_IDS = ['detail','addManual','quickAdd'];
+
+function App(){
+  const [stack,setStack] = useState([{id:'home',params:{}}]);
+  const cur = stack[stack.length-1];
+  const tabId = STACK_IDS.includes(cur.id) ? (stack[stack.length-2]?.id||'home') : cur.id;
+  const isStack = STACK_IDS.includes(cur.id);
+  const nav = (id,params={}) => setStack(p=>[...p,{id,params}]);
+  const back = () => setStack(p=>p.length>1?p.slice(0,-1):p);
+  const tab = id => setStack([{id,params:{}}]);
+
+  const Screen = {
+    home: HomeScreen, disc: DiscoverScreen, cal: CalendarScreen,
+    dash: DashboardScreen, detail: DetailScreen,
+    addManual: AddManualScreen, quickAdd: QuickAddScreen,
+  }[cur.id] || HomeScreen;
+
+  return (
+    <div className="phone">
+      <div className="sbar">
+        <span className="time">09:41</span>
+        <div className="sbar-i">
+          <svg width="17" height="12" viewBox="0 0 17 12" fill="#111827">
+            <rect x="0" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="4.5" width="3" height="7.5" rx="1"/>
+            <rect x="9" y="2" width="3" height="10" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/>
+          </svg>
+          <svg width="16" height="12" viewBox="0 0 24 16" fill="none" stroke="#111827" strokeWidth="2" strokeLinecap="round">
+            <path d="M1 5.5C5.5 1 18.5 1 23 5.5"/><path d="M4.5 9.5C7.5 6.5 16.5 6.5 19.5 9.5"/>
+            <path d="M8 13.5C10 11.5 14 11.5 16 13.5"/><circle cx="12" cy="16" r="1.5" fill="#111827" stroke="none"/>
+          </svg>
+          <svg width="24" height="12" viewBox="0 0 25 12" fill="none">
+            <rect x="0.5" y="0.5" width="21" height="11" rx="3.5" stroke="#111827" strokeOpacity=".35"/>
+            <rect x="2" y="2" width="16" height="8" rx="2" fill="#111827"/>
+            <path d="M23 4v4a2 2 0 000-4z" fill="#111827" fillOpacity=".4"/>
+          </svg>
+        </div>
+      </div>
+      <div className="screen">
+        <Screen nav={nav} back={back} params={cur.params}/>
+      </div>
+      {!isStack && (
+        <nav className="bnav">
+          {TABS.map(t=>(
+            <button key={t.id} className={`nitem ${tabId===t.id?'act':''}`} onClick={()=>tab(t.id)}>
+              <span className="ni" style={{filter:tabId===t.id?'none':'grayscale(1)',opacity:tabId===t.id?1:.5}}>{t.icon}</span>
+              <span className="nl">{t.label}</span>
+            </button>
+          ))}
+        </nav>
+      )}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════
+   HOME SCREEN
+═══════════════════════════════════════ */
+function HomeScreen({nav}){
+  const [dismissed,setDismissed]=useState([]);
+  const [Toast,show]=useToast();
+  const upcoming = SUBS.filter(s=>days(s.next)>=0&&days(s.next)<=7).sort((a,b)=>a.next-b.next);
+  const activeAlerts = ALERTS.filter(a=>!dismissed.includes(a.id));
+  const pct = Math.round(((MONTHLY-(MONTHLY*.89))/(MONTHLY*.89))*100);
+
+  return (
+    <div className="screen">
+      {/* Pink header */}
+      <div style={{background:'var(--pink-g)',padding:'16px 20px 28px',flexShrink:0}}>
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:20}}>
+          <div style={{display:'flex',alignItems:'center',gap:10}}>
+            <div style={{width:38,height:38,borderRadius:10,background:'rgba(255,255,255,.22)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:20}}>💳</div>
+            <div>
+              <div style={{fontSize:11,color:'rgba(255,255,255,.75)',fontWeight:500}}>MoMo</div>
+              <div style={{fontSize:13,color:'#fff',fontWeight:800}}>Subscription OS</div>
+            </div>
+          </div>
+          <div style={{position:'relative'}}>
+            <button style={{background:'rgba(255,255,255,.2)',border:'none',borderRadius:10,width:38,height:38,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',fontSize:18}}>🔔</button>
+            {activeAlerts.length>0&&<span style={{position:'absolute',top:4,right:4,background:'#ff3b30',color:'#fff',borderRadius:'50%',width:16,height:16,fontSize:9,fontWeight:800,display:'flex',alignItems:'center',justifyContent:'center',border:'1.5px solid #fff'}}>{activeAlerts.length}</span>}
+          </div>
+        </div>
+        <div style={{background:'rgba(255,255,255,.15)',borderRadius:18,padding:'16px 18px',border:'1px solid rgba(255,255,255,.25)'}}>
+          <div style={{fontSize:12,color:'rgba(255,255,255,.8)',marginBottom:4}}>Tổng chi phí tháng này</div>
+          <div style={{fontSize:30,fontWeight:800,color:'#fff',letterSpacing:-1}}>{fmtFull(MONTHLY)}</div>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginTop:10}}>
+            <span style={{background:'rgba(255,100,100,.3)',borderRadius:20,padding:'3px 8px',fontSize:11,fontWeight:700,color:'#fff'}}>↑{pct}% tháng trước</span>
+            <span style={{fontSize:12,color:'rgba(255,255,255,.8)'}}>Ví: {fmt(BALANCE)}</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="scroll" style={{paddingBottom:80}}>
+        {/* Alerts */}
+        {activeAlerts.length>0&&(
+          <div style={{padding:'16px 16px 0'}}>
+            {activeAlerts.map(a=>(
+              <div key={a.id} style={{background:a.bg,borderRadius:14,padding:'12px 14px',border:`1.5px solid ${a.clr}30`,display:'flex',gap:10,marginBottom:10}}>
+                <span style={{fontSize:20,flexShrink:0}}>{a.icon}</span>
+                <div style={{flex:1}}>
+                  <div style={{fontSize:13,fontWeight:700}}>{a.title}</div>
+                  <div style={{fontSize:12,color:'var(--t2)',marginTop:3,lineHeight:1.4}}>{a.desc}</div>
+                  <div style={{display:'flex',gap:8,marginTop:10}}>
+                    <button onClick={()=>a.subId?nav('detail',{subId:a.subId}):show('Đang xử lý...')} style={{background:a.clr,color:'#fff',border:'none',borderRadius:8,padding:'6px 12px',fontSize:12,fontWeight:700,cursor:'pointer',fontFamily:'inherit'}}>{a.cta}</button>
+                    <button onClick={()=>setDismissed(p=>[...p,a.id])} style={{background:'transparent',color:'var(--t3)',border:'none',fontSize:12,cursor:'pointer',fontFamily:'inherit',padding:'6px 8px'}}>Bỏ qua</button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Upcoming */}
+        <div style={{marginTop:16}}>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'0 16px',marginBottom:12}}>
+            <span style={{fontSize:15,fontWeight:700}}>🗓 Sắp đến hạn</span>
+            <button onClick={()=>nav('cal')} style={{background:'none',border:'none',color:'var(--pink)',fontSize:13,fontWeight:700,cursor:'pointer',fontFamily:'inherit'}}>Xem lịch →</button>
+          </div>
+          <div className="hscroll">
+            {upcoming.map(s=>{
+              const d=days(s.next), afford=BALANCE>=s.price;
+              return (
+                <button key={s.id} onClick={()=>nav('detail',{subId:s.id})} style={{background:'#fff',borderRadius:16,padding:14,border:`1.5px solid ${!afford?'#fde68a':'var(--bd)'}`,cursor:'pointer',textAlign:'left',flexShrink:0,width:160,boxShadow:'var(--sh-sm)'}}>
+                  <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:10}}>
+                    <Avatar icon={s.icon} bg={s.bg} size={38}/>
+                    <span className={`badge ${afford?'bg':'bo'}`} style={{fontSize:10}}>{afford?'✓ Đủ tiền':`+${fmt(s.price-BALANCE)}`}</span>
+                  </div>
+                  <div style={{fontSize:13,fontWeight:700}}>{s.name}</div>
+                  <div style={{fontSize:12,fontWeight:800,color:'var(--pink)',marginTop:2}}>{fmt(s.price)}</div>
+                  <div style={{fontSize:11,color:'var(--t3)',marginTop:4}}>{d===0?'Hôm nay':d===1?'Ngày mai':`Còn ${d} ngày`}</div>
+                  {!afford&&<button style={{marginTop:10,width:'100%',padding:'6px',background:'var(--pink)',color:'#fff',border:'none',borderRadius:8,fontSize:11,fontWeight:700,cursor:'pointer',fontFamily:'inherit'}}>Nạp tiền</button>}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* All subs grid */}
+        <div style={{marginTop:8}}>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'0 16px',marginBottom:12}}>
+            <span style={{fontSize:15,fontWeight:700}}>📦 Tất cả Subscription</span>
+            <button onClick={()=>nav('dash')} style={{background:'none',border:'none',color:'var(--pink)',fontSize:13,fontWeight:700,cursor:'pointer',fontFamily:'inherit'}}>Xem tất cả →</button>
+          </div>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,padding:'0 16px'}}>
+            {SUBS.map(s=>{
+              const d=days(s.next);
+              const [lbl,cls] = s.status==='warning'?['⚠ Cần nạp','bo']:d<=3?[`${d}d`,'bo']:d<=7?[`${d}d`,'bb']:['Active','bg'];
+              return (
+                <button key={s.id} onClick={()=>nav('detail',{subId:s.id})} style={{background:'#fff',borderRadius:'var(--r)',padding:'14px 12px',border:`1.5px solid ${s.status==='warning'?'#fde68a':'var(--bd)'}`,cursor:'pointer',textAlign:'left',boxShadow:'var(--sh-sm)'}}>
+                  <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:8}}>
+                    <Avatar icon={s.icon} bg={s.bg} size={36}/>
+                    <span className={`badge ${cls}`} style={{fontSize:9,padding:'2px 6px'}}>{lbl}</span>
+                  </div>
+                  <div style={{fontSize:13,fontWeight:700}}>{s.name}</div>
+                  <div style={{fontSize:12,fontWeight:800,color:'var(--pink)',marginTop:3}}>{fmt(s.price)}<span style={{fontWeight:400,color:'var(--t3)',fontSize:10}}>/{s.cl}</span></div>
+                  <div style={{fontSize:10,color:'var(--t3)',marginTop:4}}>HH: {fmtDate(s.next)}</div>
+                </button>
+              );
+            })}
+            <button onClick={()=>nav('addManual')} style={{background:'#fff',border:'2px dashed #e5e7eb',borderRadius:'var(--r)',padding:'16px 12px',cursor:'pointer',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:8,minHeight:96}}>
+              <span style={{fontSize:28,color:'#d1d5db'}}>+</span>
+              <span style={{fontSize:12,color:'var(--t3)',fontWeight:600}}>Thêm mới</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Discover teaser */}
+        <div style={{marginTop:20}}>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'0 16px',marginBottom:12}}>
+            <span style={{fontSize:15,fontWeight:700}}>🔥 Phổ biến nhất</span>
+            <button onClick={()=>nav('disc')} style={{background:'none',border:'none',color:'var(--pink)',fontSize:13,fontWeight:700,cursor:'pointer',fontFamily:'inherit'}}>Khám phá →</button>
+          </div>
+          <div className="hscroll">
+            {DISCOVER.filter(s=>s.hot).slice(0,4).map(s=>(
+              <button key={s.id} onClick={()=>nav('disc')} style={{background:'#fff',borderRadius:16,padding:14,border:'1.5px solid var(--bd)',cursor:'pointer',textAlign:'left',flexShrink:0,width:152,boxShadow:'var(--sh-sm)'}}>
+                <div style={{display:'flex',justifyContent:'space-between',marginBottom:10}}>
+                  <Avatar icon={s.icon} bg={s.bg} size={38}/>
+                  <span className="badge bp" style={{fontSize:9}}>🔥 Hot</span>
+                </div>
+                <div style={{fontSize:13,fontWeight:700}}>{s.name}</div>
+                <div style={{display:'flex',alignItems:'center',gap:4,marginTop:4}}><Stars r={s.rating}/><span style={{fontSize:11,fontWeight:700}}>{s.rating}</span></div>
+                <div style={{fontSize:11,color:'var(--t3)',marginTop:2}}>từ {s.price}</div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Quick Add CTA */}
+        <div style={{padding:'8px 16px 20px'}}>
+          <button onClick={()=>nav('quickAdd')} style={{width:'100%',background:'linear-gradient(135deg,#fce4f3,#fdf6fb)',border:'1.5px solid #f9a8d4',borderRadius:16,padding:16,cursor:'pointer',display:'flex',alignItems:'center',gap:14,textAlign:'left'}}>
+            <span style={{fontSize:30}}>🔍</span>
+            <div>
+              <div style={{fontSize:14,fontWeight:700}}>MoMo phát hiện 3 subscription chưa track</div>
+              <div style={{fontSize:12,color:'var(--t2)',marginTop:3}}>Canva Pro, Adobe Express, Notion — 2 tap để thêm</div>
+            </div>
+            <span style={{marginLeft:'auto',color:'var(--pink)',fontSize:18}}>›</span>
+          </button>
+        </div>
+      </div>
+      {Toast}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════
+   DISCOVER SCREEN
+═══════════════════════════════════════ */
+function DiscoverScreen({nav}){
+  const [cat,setCat]=useState('Tất cả');
+  const [q,setQ]=useState('');
+  const [sel,setSel]=useState(null);
+  const [Toast,show]=useToast();
+  const filtered=DISCOVER.filter(s=>(cat==='Tất cả'||s.cat===cat)&&s.name.toLowerCase().includes(q.toLowerCase()));
+  return (
+    <div className="screen">
+      <div style={{background:'#fff',padding:'14px 16px 0',flexShrink:0,borderBottom:'1px solid var(--bd)'}}>
+        <h1 style={{fontSize:20,fontWeight:800,marginBottom:12}}>🔍 Khám phá</h1>
+        <div className="searchbar">
+          <span style={{color:'var(--t3)'}}>🔍</span>
+          <input value={q} onChange={e=>setQ(e.target.value)} placeholder="Tìm dịch vụ subscription..."/>
+          {q&&<button onClick={()=>setQ('')} style={{border:'none',background:'none',cursor:'pointer',color:'var(--t3)'}}>✕</button>}
+        </div>
+        <div className="chips" style={{marginTop:12,paddingBottom:12}}>
+          {CATS.map(c=><button key={c} className={`chip ${cat===c?'on':''}`} onClick={()=>setCat(c)}>{c}</button>)}
+        </div>
+      </div>
+      <div className="scroll" style={{paddingBottom:80}}>
+        {cat==='Tất cả'&&!q&&(
+          <div style={{marginTop:16}}>
+            <div style={{fontSize:15,fontWeight:700,padding:'0 16px',marginBottom:12}}>🔥 Trending tuần này</div>
+            <div className="hscroll">
+              {DISCOVER.filter(s=>s.hot).map(s=>(
+                <button key={s.id} onClick={()=>setSel(s)} style={{background:'#fff',borderRadius:16,padding:16,border:'1.5px solid var(--bd)',cursor:'pointer',textAlign:'left',flexShrink:0,width:160,boxShadow:'var(--sh-sm)'}}>
+                  <div style={{display:'flex',justifyContent:'space-between',marginBottom:10}}><Avatar icon={s.icon} bg={s.bg} size={44}/><span className="badge bp" style={{fontSize:9}}>🔥 Hot</span></div>
+                  <div style={{fontSize:14,fontWeight:700}}>{s.name}</div>
+                  <div style={{display:'flex',alignItems:'center',gap:4,marginTop:5}}><Stars r={s.rating}/><span style={{fontSize:11,fontWeight:700}}>{s.rating}</span></div>
+                  <div style={{fontSize:11,color:'var(--t3)',marginTop:3}}>từ {s.price}/tháng</div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        <div style={{padding:'16px 16px 0'}}>
+          <div style={{fontSize:13,color:'var(--t3)',marginBottom:12,fontWeight:500}}>{filtered.length} dịch vụ</div>
+          {filtered.map(s=>(
+            <button key={s.id} onClick={()=>setSel(s)} style={{width:'100%',background:'#fff',borderRadius:14,padding:14,border:'1.5px solid var(--bd)',cursor:'pointer',textAlign:'left',display:'flex',alignItems:'center',gap:14,boxShadow:'var(--sh-sm)',marginBottom:10}}>
+              <Avatar icon={s.icon} bg={s.bg} size={46}/>
+              <div style={{flex:1}}>
+                <div style={{display:'flex',alignItems:'center',gap:6}}>
+                  <span style={{fontSize:14,fontWeight:700}}>{s.name}</span>
+                  {s.linked&&<span className="badge bg" style={{fontSize:9}}>MoMo</span>}
+                  {s.hot&&<span className="badge bp" style={{fontSize:9}}>Hot</span>}
+                </div>
+                <div style={{fontSize:11,color:'var(--t3)',marginTop:2}}>{s.cat}</div>
+                <div style={{display:'flex',alignItems:'center',gap:6,marginTop:5}}><Stars r={s.rating}/><span style={{fontSize:11,fontWeight:700}}>{s.rating}</span><span style={{fontSize:11,color:'var(--t3)'}}>({s.cnt.toLocaleString('vi-VN')})</span></div>
+              </div>
+              <div style={{textAlign:'right',flexShrink:0}}>
+                <div style={{fontSize:13,fontWeight:700}}>{s.price}</div>
+                <div style={{fontSize:10,color:'var(--t3)'}}>/tháng</div>
+                <div style={{fontSize:11,color:'var(--pink)',marginTop:4,fontWeight:600}}>{s.renew}% gia hạn</div>
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+      {sel&&(
+        <div className="overlay" onClick={()=>setSel(null)}>
+          <div className="sheet" onClick={e=>e.stopPropagation()}>
+            <div className="shandle"/>
+            <div style={{display:'flex',alignItems:'center',gap:14,marginBottom:20}}>
+              <Avatar icon={sel.icon} bg={sel.bg} size={56}/>
+              <div>
+                <div style={{fontSize:18,fontWeight:800}}>{sel.name}</div>
+                <div style={{fontSize:12,color:'var(--t3)',marginTop:2}}>{sel.cat}</div>
+                <div style={{display:'flex',alignItems:'center',gap:6,marginTop:4}}><Stars r={sel.rating}/><span style={{fontSize:13,fontWeight:700}}>{sel.rating}/5</span></div>
+              </div>
+            </div>
+            <div style={{background:'var(--bg)',borderRadius:12,padding:'12px 14px',marginBottom:16}}>
+              <div style={{fontSize:12,color:'var(--t3)',marginBottom:10}}>Dựa trên {sel.cnt.toLocaleString('vi-VN')} người dùng MoMo</div>
+              {[['Gia hạn sau 1 tháng',Math.min(Math.round(sel.renew*1.15),99)],['Gia hạn sau 3 tháng',sel.renew],['Hủy sau tháng đầu',100-sel.renew]].map(([lbl,p])=>(
+                <div key={lbl} style={{marginBottom:8}}>
+                  <div style={{display:'flex',justifyContent:'space-between',marginBottom:4}}><span style={{fontSize:12,color:'var(--t2)'}}>{lbl}</span><span style={{fontSize:12,fontWeight:700,color:'var(--pink)'}}>{p}%</span></div>
+                  <div style={{height:6,background:'#f3e8ff',borderRadius:3,overflow:'hidden'}}><div style={{height:'100%',background:'var(--pink)',width:`${p}%`,borderRadius:3}}/></div>
+                </div>
+              ))}
+            </div>
+            <button className="btn btn-p" onClick={()=>{setSel(null);show(`Đã thêm ${sel.name} vào tracker!`)}}>+ Thêm vào Tracker</button>
+          </div>
+        </div>
+      )}
+      {Toast}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════
+   DASHBOARD SCREEN
+═══════════════════════════════════════ */
+function DashboardScreen({nav}){
+  const [filt,setFilt]=useState('Tất cả');
+  const [sort,setSort]=useState('Hạn sớm nhất');
+  const [q,setQ]=useState('');
+  const pct=Math.round(((MONTHLY-MONTHLY*.89)/(MONTHLY*.89))*100);
+  const catMap={};
+  SUBS.forEach(s=>{catMap[s.cat]=(catMap[s.cat]||0)+(s.cycle==='yearly'?Math.round(s.price/12):s.price)});
+  const catClrs={'App Store':'#0071e3','Giải trí & OTT':'#e50914','Năng suất':'#7d2ae8','Học tập':'#58cc02'};
+  const list=SUBS.filter(s=>{
+    const d=days(s.next);
+    if(filt==='Đang active') return s.status==='active';
+    if(filt==='Sắp hạn') return d>=0&&d<=7;
+    if(filt==='Cảnh báo') return s.status==='warning';
+    return true;
+  }).filter(s=>s.name.toLowerCase().includes(q.toLowerCase()))
+  .sort((a,b)=>{
+    if(sort==='Hạn sớm nhất') return a.next-b.next;
+    if(sort==='Giá cao → thấp') return b.price-a.price;
+    if(sort==='Tên A–Z') return a.name.localeCompare(b.name);
+    return 0;
+  });
+  return (
+    <div className="screen">
+      <div style={{background:'#fff',padding:'14px 16px 0',flexShrink:0,borderBottom:'1px solid var(--bd)'}}>
+        <h1 style={{fontSize:20,fontWeight:800,marginBottom:12}}>📊 Quản lý</h1>
+        <div className="searchbar" style={{marginBottom:12}}>
+          <span style={{color:'var(--t3)'}}>🔍</span>
+          <input value={q} onChange={e=>setQ(e.target.value)} placeholder="Tìm subscription..."/>
+        </div>
+        <div className="chips" style={{paddingBottom:12}}>
+          {['Tất cả','Đang active','Sắp hạn','Cảnh báo'].map(f=><button key={f} className={`chip ${filt===f?'on':''}`} onClick={()=>setFilt(f)}>{f}</button>)}
+          <select value={sort} onChange={e=>setSort(e.target.value)} style={{flexShrink:0,padding:'6px 10px',background:'var(--bg)',border:'1.5px solid var(--bd)',borderRadius:8,fontSize:11,fontWeight:600,cursor:'pointer',fontFamily:'inherit',color:'var(--t2)'}}>
+            {['Hạn sớm nhất','Giá cao → thấp','Tên A–Z'].map(s=><option key={s}>{s}</option>)}
+          </select>
+        </div>
+      </div>
+      <div className="scroll" style={{paddingBottom:80}}>
+        {/* Spending card */}
+        <div style={{padding:'16px 16px 0'}}>
+          <div style={{background:'#fff',borderRadius:20,padding:18,boxShadow:'var(--sh)',border:'1px solid var(--bd)'}}>
+            <div style={{fontSize:12,color:'var(--t3)',marginBottom:4}}>Tổng tháng này</div>
+            <div style={{display:'flex',alignItems:'baseline',gap:10,marginBottom:4}}>
+              <span style={{fontSize:26,fontWeight:800,color:'var(--pink)'}}>{fmtFull(MONTHLY)}</span>
+              <span style={{background:'var(--warn-bg)',color:'#92400e',borderRadius:20,padding:'2px 8px',fontSize:11,fontWeight:700}}>↑{pct}%</span>
+            </div>
+            {/* Category bars */}
+            <div style={{marginTop:14}}>
+              {Object.entries(catMap).map(([c,a])=>(
+                <div key={c} style={{display:'flex',alignItems:'center',gap:8,marginBottom:8}}>
+                  <div style={{width:8,height:8,borderRadius:'50%',background:catClrs[c]||'#9ca3af',flexShrink:0}}/>
+                  <span style={{fontSize:11,color:'var(--t2)',width:100,flexShrink:0}}>{c}</span>
+                  <div style={{flex:1,height:6,background:'#f3f4f6',borderRadius:3,overflow:'hidden'}}>
+                    <div style={{height:'100%',background:catClrs[c]||'#9ca3af',width:`${Math.round(a/MONTHLY*100)}%`,borderRadius:3}}/>
+                  </div>
+                  <span style={{fontSize:11,fontWeight:700,flexShrink:0,minWidth:52,textAlign:'right'}}>{fmt(a)}</span>
+                </div>
+              ))}
+            </div>
+            <div style={{display:'flex',gap:8,marginTop:14}}>
+              {[['Tháng tới (dự báo)',fmt(MONTHLY),'var(--pink)'],['Năm nay',fmt(MONTHLY*12),'var(--blue)']].map(([l,v,c])=>(
+                <div key={l} style={{flex:1,background:'var(--bg)',borderRadius:10,padding:'10px',textAlign:'center'}}>
+                  <div style={{fontSize:14,fontWeight:800,color:c}}>{v}</div>
+                  <div style={{fontSize:10,color:'var(--t3)',marginTop:2}}>{l}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        {/* List */}
+        <div style={{padding:'16px 16px 0'}}>
+          <div style={{fontSize:13,color:'var(--t3)',marginBottom:12,fontWeight:500}}>{list.length} subscription</div>
+          {list.map(s=>{
+            const d=days(s.next);
+            const [lbl,cls]=s.status==='warning'?['⚠ Cần nạp','bo']:d<=3?[`${d} ngày`,'bo']:d<=7?[`${d} ngày`,'bb']:['Active','bg'];
+            return (
+              <button key={s.id} onClick={()=>nav('detail',{subId:s.id})} style={{width:'100%',background:'#fff',borderRadius:16,padding:14,border:`1.5px solid ${s.status==='warning'?'#fde68a':'var(--bd)'}`,cursor:'pointer',textAlign:'left',display:'flex',alignItems:'center',gap:12,boxShadow:'var(--sh-sm)',marginBottom:10}}>
+                <Avatar icon={s.icon} bg={s.bg} size={46}/>
+                <div style={{flex:1}}>
+                  <div style={{display:'flex',alignItems:'center',gap:6}}><span style={{fontSize:14,fontWeight:700}}>{s.name}</span><span className={`badge ${cls}`} style={{fontSize:9}}>{lbl}</span></div>
+                  <div style={{fontSize:11,color:'var(--t3)',marginTop:3}}>{s.cat} · HH: {fmtDate(s.next)}</div>
+                </div>
+                <div style={{textAlign:'right',flexShrink:0}}>
+                  <div style={{fontSize:15,fontWeight:800,color:'var(--pink)'}}>{fmt(s.price)}</div>
+                  <div style={{fontSize:10,color:'var(--t3)'}}>/{s.cl}</div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+        {/* Insights */}
+        <div style={{padding:'4px 16px 20px'}}>
+          <div style={{fontSize:15,fontWeight:700,marginBottom:12}}>💡 Insights</div>
+          {[
+            ['💸','info',`Bạn đã tiêu ${fmt(MONTHLY*12)} cho subscriptions trong 12 tháng qua`],
+            ['⚠️','warn','Netflix và YouTube Premium có nội dung overlap — cân nhắc giữ 1?'],
+            ['📈','ok','iCloud có tỷ lệ gia hạn 89% — subscription đáng giữ nhất của bạn'],
+          ].map(([ic,t,txt])=>(
+            <div key={txt} style={{background:t==='ok'?'var(--ok-bg)':t==='warn'?'var(--warn-bg)':'var(--blue-bg)',borderRadius:12,padding:'12px 14px',border:`1px solid ${t==='ok'?'#a7f3d0':t==='warn'?'#fde68a':'#bfdbfe'}`,display:'flex',gap:10,marginBottom:8}}>
+              <span style={{fontSize:18,flexShrink:0}}>{ic}</span>
+              <span style={{fontSize:13,color:'var(--t1)',lineHeight:1.5}}>{txt}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════
+   CALENDAR SCREEN
+═══════════════════════════════════════ */
+const UPCOMINGS=[
+  {d:19,m:5,id:1,name:'iCloud',amt:19000,afford:true},
+  {d:20,m:5,id:2,name:'Spotify',amt:59000,afford:false},
+  {d:3,m:6,id:3,name:'Netflix',amt:79000,afford:true},
+  {d:10,m:6,id:4,name:'YouTube Premium',amt:79000,afford:true},
+  {d:15,m:7,id:5,name:'Duolingo Plus',amt:99000,afford:true},
+];
+function CalendarScreen({nav}){
+  const [mode,setMode]=useState('month');
+  const [sel,setSel]=useState(null);
+  const [mo,setMo]=useState(4);
+  const [yr,setYr]=useState(2026);
+  const MO=['Tháng 1','Tháng 2','Tháng 3','Tháng 4','Tháng 5','Tháng 6','Tháng 7','Tháng 8','Tháng 9','Tháng 10','Tháng 11','Tháng 12'];
+  const WD=['CN','T2','T3','T4','T5','T6','T7'];
+  const dim=new Date(yr,mo+1,0).getDate();
+  const fdow=new Date(yr,mo,1).getDay();
+  const needed7=UPCOMINGS.filter(p=>{const dt=new Date(2026,p.m-1,p.d);return (dt-TODAY)/(864e5)>=0&&(dt-TODAY)/(864e5)<=7}).reduce((s,p)=>s+p.amt,0);
+  const shortfall=needed7-BALANCE;
+  const dotClr=d=>{
+    const pays=UPCOMINGS.filter(p=>p.m-1===mo&&p.d===d);
+    if(!pays.length) return null;
+    if(pays.some(p=>!p.afford)) return '#ef4444';
+    return '#10b981';
+  };
+  const selPays=sel?UPCOMINGS.filter(p=>p.m-1===mo&&p.d===sel):[];
+  return (
+    <div className="screen">
+      <div style={{background:'#fff',padding:'14px 16px 0',flexShrink:0,borderBottom:'1px solid var(--bd)'}}>
+        <h1 style={{fontSize:20,fontWeight:800,marginBottom:12}}>📅 Lịch thanh toán</h1>
+        <div style={{display:'flex',background:'var(--bg)',borderRadius:10,padding:3,marginBottom:12}}>
+          {[['month','📆 Lịch tháng'],['list','📋 Danh sách']].map(([v,l])=>(
+            <button key={v} onClick={()=>setMode(v)} style={{flex:1,padding:'7px',border:'none',borderRadius:8,cursor:'pointer',background:mode===v?'#fff':'transparent',color:mode===v?'var(--t1)':'var(--t3)',fontWeight:mode===v?700:500,fontSize:13,boxShadow:mode===v?'var(--sh-sm)':'none',fontFamily:'inherit',transition:'all .2s'}}>{l}</button>
+          ))}
+        </div>
+      </div>
+      <div className="scroll" style={{paddingBottom:80}}>
+        {shortfall>0&&(
+          <div style={{margin:'16px 16px 0',background:'linear-gradient(135deg,#fff7ed,#fef3c7)',borderRadius:14,padding:14,border:'1.5px solid #fde68a',display:'flex',gap:10}}>
+            <span style={{fontSize:22}}>💰</span>
+            <div>
+              <div style={{fontSize:14,fontWeight:700,color:'#92400e'}}>Cần chuẩn bị {fmt(needed7)} trong 7 ngày tới</div>
+              <div style={{fontSize:12,color:'#b45309',marginTop:3}}>Ví có {fmt(BALANCE)} · Thiếu {fmt(shortfall)}</div>
+              <button style={{marginTop:10,background:'#f59e0b',color:'#fff',border:'none',borderRadius:8,padding:'7px 14px',fontSize:12,fontWeight:700,cursor:'pointer',fontFamily:'inherit'}}>Nạp tiền ngay</button>
+            </div>
+          </div>
+        )}
+        {mode==='month'?(
+          <div style={{padding:16}}>
+            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:16}}>
+              <button onClick={()=>{if(mo===0){setMo(11);setYr(y=>y-1)}else setMo(m=>m-1);setSel(null)}} style={{background:'var(--bg)',border:'none',borderRadius:8,width:36,height:36,cursor:'pointer',fontSize:18}}>‹</button>
+              <span style={{fontSize:16,fontWeight:800}}>{MO[mo]} {yr}</span>
+              <button onClick={()=>{if(mo===11){setMo(0);setYr(y=>y+1)}else setMo(m=>m+1);setSel(null)}} style={{background:'var(--bg)',border:'none',borderRadius:8,width:36,height:36,cursor:'pointer',fontSize:18}}>›</button>
+            </div>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(7,1fr)',gap:2,marginBottom:4}}>
+              {WD.map(d=><div key={d} style={{textAlign:'center',fontSize:10,fontWeight:700,color:'var(--t3)',padding:'4px 0'}}>{d}</div>)}
+            </div>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(7,1fr)',gap:2}}>
+              {Array.from({length:fdow}).map((_,i)=><div key={`e${i}`}/>)}
+              {Array.from({length:dim}).map((_,i)=>{
+                const day=i+1,isToday=day===17&&mo===4,dot=dotClr(day),isSel=sel===day;
+                return (
+                  <button key={day} onClick={()=>dot&&setSel(isSel?null:day)} style={{aspectRatio:'1',border:'none',borderRadius:10,cursor:dot?'pointer':'default',background:isSel?'var(--pink)':isToday?'var(--pink-l)':'transparent',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:2,padding:2}}>
+                    <span style={{fontSize:13,fontWeight:isToday||isSel?800:dot?700:400,color:isSel?'#fff':mo===4&&day<17?'var(--t3)':isToday?'var(--pink)':'var(--t1)'}}>{day}</span>
+                    {dot&&<div style={{width:5,height:5,borderRadius:'50%',background:isSel?'rgba(255,255,255,.8)':dot}}/>}
+                  </button>
+                );
+              })}
+            </div>
+            <div style={{display:'flex',gap:16,marginTop:14,justifyContent:'center'}}>
+              {[['#10b981','Đủ tiền'],['#ef4444','Thiếu tiền']].map(([c,l])=>(
+                <div key={l} style={{display:'flex',alignItems:'center',gap:5}}><div style={{width:8,height:8,borderRadius:'50%',background:c}}/><span style={{fontSize:11,color:'var(--t3)'}}>{l}</span></div>
+              ))}
+            </div>
+            {sel&&selPays.length>0&&(
+              <div style={{marginTop:20}}>
+                <div style={{fontSize:14,fontWeight:700,marginBottom:10}}>Ngày {sel}/{mo+1}</div>
+                {selPays.map(p=>{
+                  const s=SUBS.find(x=>x.id===p.id);
+                  return (
+                    <div key={p.id} style={{background:'#fff',borderRadius:12,padding:12,border:'1.5px solid var(--bd)',display:'flex',alignItems:'center',gap:12,marginBottom:8}}>
+                      <span style={{fontSize:24}}>{s?.icon||'📦'}</span>
+                      <div style={{flex:1}}><div style={{fontSize:14,fontWeight:700}}>{p.name}</div><span className={`badge ${p.afford?'bg':'br'}`} style={{fontSize:10}}>{p.afford?'✓ Đủ tiền':'✕ Thiếu tiền'}</span></div>
+                      <div style={{fontSize:16,fontWeight:800,color:'var(--pink)'}}>{fmt(p.amt)}</div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        ):(
+          <div style={{padding:16}}>
+            {[
+              {label:'Tuần này (17–23/5)',total:78000,items:[{d:'19/5',n:'iCloud',a:19000,i:'☁️',ok:true,id:1},{d:'20/5',n:'Spotify',a:59000,i:'🎵',ok:false,id:2}]},
+              {label:'Tháng 6/2026',total:158000,items:[{d:'03/6',n:'Netflix',a:79000,i:'🎬',ok:true,id:3},{d:'10/6',n:'YouTube Premium',a:79000,i:'▶️',ok:true,id:4}]},
+              {label:'Tháng 7/2026',total:99000,items:[{d:'15/7',n:'Duolingo Plus',a:99000,i:'🦉',ok:true,id:5}]},
+            ].map(g=>(
+              <div key={g.label} style={{marginBottom:20}}>
+                <div style={{display:'flex',justifyContent:'space-between',marginBottom:10}}><span style={{fontSize:13,fontWeight:700,color:'var(--t2)'}}>{g.label}</span><span style={{fontSize:13,fontWeight:800,color:'var(--pink)'}}>{fmt(g.total)}</span></div>
+                {g.items.map(it=>(
+                  <button key={it.id} onClick={()=>nav('detail',{subId:it.id})} style={{width:'100%',background:'#fff',borderRadius:12,padding:'12px 14px',border:`1.5px solid ${!it.ok?'#fde68a':'var(--bd)'}`,display:'flex',alignItems:'center',gap:12,cursor:'pointer',textAlign:'left',marginBottom:8,boxShadow:'var(--sh-sm)'}}>
+                    <div style={{width:36,height:36,borderRadius:10,background:'#f5f5f7',display:'flex',alignItems:'center',justifyContent:'center',fontSize:20,flexShrink:0}}>{it.i}</div>
+                    <div style={{flex:1}}><div style={{fontSize:14,fontWeight:700}}>{it.n}</div><div style={{fontSize:11,color:'var(--t3)',marginTop:2}}>Ngày {it.d}</div></div>
+                    <div style={{textAlign:'right'}}><div style={{fontSize:15,fontWeight:800,color:'var(--pink)'}}>{fmt(it.a)}</div><span className={`badge ${it.ok?'bg':'br'}`} style={{fontSize:9,marginTop:4,display:'block'}}>{it.ok?'✓ Đủ':'✕ Thiếu'}</span></div>
+                  </button>
+                ))}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════
+   DETAIL SCREEN
+═══════════════════════════════════════ */
+function DetailScreen({back,params}){
+  const sub=SUBS.find(s=>s.id===params.subId)||SUBS[0];
+  const [status,setStatus]=useState(sub.status);
+  const [sheet,setSheet]=useState(null);
+  const [txf,setTxf]=useState('Tất cả');
+  const [Toast,show]=useToast();
+  const d=days(sub.next), afford=BALANCE>=sub.price, locked=status==='paused';
+  const txs=sub.tx.filter(t=>txf==='Thành công'?t.ok:txf==='Thất bại'?!t.ok:true);
+  const hasAnomaly=sub.id===2;
+  return (
+    <div className="screen">
+      <div className="topbar">
+        <button className="back" onClick={back}>←</button>
+        <div style={{flex:1}}><div style={{fontSize:17,fontWeight:700}}>{sub.name}</div><div style={{fontSize:11,color:'var(--t3)'}}>{sub.cat}</div></div>
+        <span className={`badge ${locked?'bgr':afford?'bg':'bo'}`}>{locked?'⏸ Tạm khoá':afford?'✓ Active':'⚠ Cần nạp'}</span>
+      </div>
+      <div className="scroll" style={{paddingBottom:100}}>
+        {/* Hero */}
+        <div style={{background:`linear-gradient(160deg,${sub.bg} 0%,#fff 100%)`,padding:'24px 20px'}}>
+          <div style={{display:'flex',alignItems:'center',gap:16,marginBottom:20}}>
+            <div style={{width:72,height:72,borderRadius:20,background:'#fff',display:'flex',alignItems:'center',justifyContent:'center',fontSize:38,boxShadow:'0 4px 16px rgba(0,0,0,.1)',flexShrink:0}}>{sub.icon}</div>
+            <div>
+              <div style={{fontSize:22,fontWeight:800}}>{sub.name}</div>
+              <div style={{fontSize:16,fontWeight:800,color:'var(--pink)',marginTop:4}}>{fmt(sub.price)}<span style={{fontSize:12,fontWeight:400,color:'var(--t3)'}}>/{sub.cl}</span></div>
+              <div style={{fontSize:12,color:'var(--t2)',marginTop:4}}>{d<=0?'Đã quá hạn':`Gia hạn ${fmtDate(sub.next)} (còn ${d} ngày)`}</div>
+            </div>
+          </div>
+          {!locked&&!afford&&(
+            <div style={{background:'#fff7ed',border:'1.5px solid #fed7aa',borderRadius:12,padding:'12px 14px',display:'flex',alignItems:'center',gap:10}}>
+              <span style={{fontSize:20}}>⚠️</span>
+              <div style={{flex:1}}><div style={{fontSize:13,fontWeight:700,color:'#92400e'}}>Ví không đủ tiền</div><div style={{fontSize:12,color:'#b45309'}}>Còn {fmt(BALANCE)}, cần thêm {fmt(sub.price-BALANCE)}</div></div>
+              <button style={{background:'#f59e0b',color:'#fff',border:'none',borderRadius:8,padding:'7px 12px',fontSize:12,fontWeight:700,cursor:'pointer',fontFamily:'inherit'}}>Nạp tiền</button>
+            </div>
+          )}
+          {hasAnomaly&&!locked&&(
+            <div style={{background:'#fef2f2',border:'1.5px solid #fecaca',borderRadius:12,padding:'12px 14px',marginTop:10,display:'flex',gap:10}}>
+              <span style={{fontSize:20}}>🚨</span>
+              <div style={{flex:1}}><div style={{fontSize:13,fontWeight:700,color:'#991b1b'}}>Giao dịch bất thường tháng 2/2026</div><div style={{fontSize:12,color:'#b91c1c',marginTop:2}}>Thanh toán thất bại — pattern không đều</div></div>
+              <button onClick={()=>setSheet('anomaly')} style={{background:'#ef4444',color:'#fff',border:'none',borderRadius:8,padding:'6px 10px',fontSize:11,fontWeight:700,cursor:'pointer',fontFamily:'inherit',flexShrink:0}}>Xem</button>
+            </div>
+          )}
+        </div>
+        {/* Actions */}
+        <div style={{padding:'0 16px',marginBottom:20}}>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10}}>
+            {locked?(
+              <button onClick={()=>{setStatus('active');show(`Đã mở lại ${sub.name}!`)}} style={{gridColumn:'1/-1',padding:14,border:'none',borderRadius:14,background:'var(--pink-g)',color:'#fff',fontSize:15,fontWeight:700,cursor:'pointer',fontFamily:'inherit',boxShadow:'0 4px 14px rgba(215,47,139,.35)'}}>🔓 Mở lại Subscription</button>
+            ):(
+              <>
+                <ABtn icon="⏸" label="Tạm khoá" c="#f59e0b" bg="#fef3c7" onClick={()=>setSheet('lock')}/>
+                <ABtn icon="✕" label="Hủy liên kết" c="#ef4444" bg="#fee2e2" onClick={()=>setSheet('cancel')}/>
+              </>
+            )}
+            <ABtn icon="🔔" label="Nhắc 2 ngày trước" c="#3b82f6" bg="#eff6ff" onClick={()=>show('Đã bật nhắc nhở 2 ngày trước')}/>
+            <ABtn icon="👥" label="Chia sẻ chi phí" c="#7d2ae8" bg="#f3e8ff" onClick={()=>show('Tính năng Group Pay — v1.1')}/>
+          </div>
+        </div>
+        {/* Payment summary */}
+        <div style={{padding:'0 16px',marginBottom:20}}>
+          <div style={{fontSize:15,fontWeight:700,marginBottom:12}}>Tổng quan thanh toán</div>
+          <div style={{background:'#fff',borderRadius:16,padding:16,border:'1.5px solid var(--bd)'}}>
+            <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10}}>
+              {[['Tổng đã trả (lifetime)',fmt(sub.total),'#111'],['Năm nay',fmt(sub.yr),'#111'],['Số tháng dùng',`${sub.mo} tháng`,'#111'],['Tỷ lệ thành công',`${sub.rate}%`,'var(--ok)']].map(([l,v,c])=>(
+                <div key={l} style={{background:'var(--bg)',borderRadius:10,padding:'10px 12px'}}>
+                  <div style={{fontSize:10,color:'var(--t3)',marginBottom:4}}>{l}</div>
+                  <div style={{fontSize:14,fontWeight:800,color:c}}>{v}</div>
+                </div>
+              ))}
+            </div>
+            <div style={{marginTop:14,borderTop:'1px solid var(--bd)',paddingTop:14}}>
+              <div style={{fontSize:12,color:'var(--t3)',marginBottom:6}}>Nguồn thanh toán</div>
+              <div style={{display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+                <span style={{fontSize:14,fontWeight:600}}>{sub.src}</span>
+                <button style={{background:'var(--bg)',border:'1px solid var(--bd)',borderRadius:8,padding:'5px 10px',fontSize:11,cursor:'pointer',color:'var(--pink)',fontWeight:600,fontFamily:'inherit'}}>Đổi nguồn</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        {/* Transactions */}
+        <div style={{padding:'0 16px'}}>
+          <div style={{fontSize:15,fontWeight:700,marginBottom:10}}>Lịch sử giao dịch</div>
+          <div style={{display:'flex',gap:6,marginBottom:12}}>
+            {['Tất cả','Thành công','Thất bại'].map(f=><button key={f} className={`chip ${txf===f?'on':''}`} onClick={()=>setTxf(f)} style={{fontSize:11}}>{f}</button>)}
+          </div>
+          {txs.map(tx=>(
+            <div key={tx.id} style={{background:tx.ok?'#fff':'#fef2f2',borderRadius:12,padding:'12px 14px',border:`1.5px solid ${tx.ok?'var(--bd)':'#fecaca'}`,display:'flex',alignItems:'center',gap:12,marginBottom:8}}>
+              <div style={{width:36,height:36,borderRadius:10,background:tx.ok?'var(--ok-bg)':'var(--err-bg)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:16,flexShrink:0}}>{tx.ok?'✓':'✕'}</div>
+              <div style={{flex:1}}>
+                <div style={{fontSize:13,fontWeight:600}}>{fmtDate(tx.date)}</div>
+                <div style={{fontSize:11,color:'var(--t3)',marginTop:2}}>{sub.src} · {tx.ok?'✓ Thành công':'❌ Thất bại'}</div>
+              </div>
+              <div style={{fontSize:14,fontWeight:800,color:tx.ok?'var(--t1)':'#ef4444'}}>{fmt(tx.amt)}</div>
+            </div>
+          ))}
+        </div>
+        <div style={{height:20}}/>
+      </div>
+      {/* Sheets */}
+      {sheet==='lock'&&(
+        <div className="overlay" onClick={()=>setSheet(null)}>
+          <div className="sheet" onClick={e=>e.stopPropagation()}>
+            <div className="shandle"/>
+            <div style={{textAlign:'center',fontSize:40,marginBottom:12}}>⏸</div>
+            <h3 style={{textAlign:'center',fontSize:16,fontWeight:700}}>Tạm khoá {sub.name}?</h3>
+            <p style={{textAlign:'center',fontSize:13,color:'var(--t2)',margin:'8px 0 20px',lineHeight:1.6}}>Giao dịch từ <strong>{sub.name}</strong> sẽ bị từ chối cho đến khi bạn mở lại. Dịch vụ có thể bị gián đoạn.</p>
+            <div style={{display:'flex',gap:10}}>
+              <button onClick={()=>setSheet(null)} className="btn btn-g" style={{flex:1}}>Hủy</button>
+              <button onClick={()=>{setStatus('paused');setSheet(null);show(`Đã tạm khoá ${sub.name}`)}} className="btn" style={{flex:1,background:'#f59e0b',color:'#fff'}}>Xác nhận khoá</button>
+            </div>
+          </div>
+        </div>
+      )}
+      {sheet==='cancel'&&(
+        <div className="overlay" onClick={()=>setSheet(null)}>
+          <div className="sheet" onClick={e=>e.stopPropagation()}>
+            <div className="shandle"/>
+            <div style={{textAlign:'center',fontSize:40,marginBottom:12}}>❌</div>
+            <h3 style={{textAlign:'center',fontSize:16,fontWeight:700,marginBottom:16}}>Hủy {sub.name}</h3>
+            {[['🔗','#eff6ff','#bfdbfe','#1d4ed8','Hủy liên kết MoMo','Chỉ gỡ MoMo khỏi PTTT. Dịch vụ vẫn tiếp tục.'],['🗑️','#fef2f2','#fecaca','#991b1b','Hủy dịch vụ hoàn toàn','Mở App Store để hủy subscription trực tiếp.']].map(([ic,bg,bd,c,ttl,desc])=>(
+              <button key={ttl} onClick={()=>{setSheet(null);show(`Đang mở hướng dẫn hủy ${sub.name}...`)}} style={{width:'100%',background:bg,border:`1.5px solid ${bd}`,borderRadius:12,padding:14,cursor:'pointer',textAlign:'left',display:'flex',gap:12,marginBottom:10}}>
+                <span style={{fontSize:24}}>{ic}</span>
+                <div><div style={{fontSize:14,fontWeight:700,color:c}}>{ttl}</div><div style={{fontSize:12,color:c,marginTop:4,opacity:.8}}>{desc}</div></div>
+              </button>
+            ))}
+            <button onClick={()=>setSheet(null)} className="btn btn-g" style={{width:'100%'}}>Quay lại</button>
+          </div>
+        </div>
+      )}
+      {sheet==='anomaly'&&(
+        <div className="overlay" onClick={()=>setSheet(null)}>
+          <div className="sheet" onClick={e=>e.stopPropagation()}>
+            <div className="shandle"/>
+            <div style={{textAlign:'center',fontSize:40,marginBottom:12}}>🚨</div>
+            <h3 style={{fontSize:16,fontWeight:700,marginBottom:8}}>Giao dịch bất thường</h3>
+            <div style={{background:'#fef2f2',borderRadius:12,padding:12,margin:'12px 0',border:'1px solid #fecaca'}}>
+              <div style={{fontSize:13,fontWeight:700,color:'#991b1b'}}>Spotify — Thất bại tháng 2/2026</div>
+              <div style={{fontSize:12,color:'#b91c1c',marginTop:4}}>Charge 59.000đ ngày 20/2 bị từ chối. Pattern thông thường: 59.000đ/tháng đều đặn.</div>
+            </div>
+            {[['bg','✓ Đây là charge hợp lệ','Đã xác nhận giao dịch hợp lệ'],['br','🔒 Tạm khoá và liên hệ CSKH',null]].map(([cls,lbl,msg])=>(
+              <button key={lbl} onClick={()=>{if(msg){setSheet(null);show(msg)}else setSheet('lock')}} className={`badge ${cls}`} style={{display:'block',width:'100%',padding:12,borderRadius:12,textAlign:'center',cursor:'pointer',fontSize:14,fontWeight:700,marginBottom:8,border:'none',fontFamily:'inherit'}}>{lbl}</button>
+            ))}
+          </div>
+        </div>
+      )}
+      {Toast}
+    </div>
+  );
+}
+function ABtn({icon,label,c,bg,onClick}){
+  return <button onClick={onClick} style={{background:bg,border:'none',borderRadius:14,padding:'14px 12px',cursor:'pointer',display:'flex',flexDirection:'column',alignItems:'center',gap:6,fontFamily:'inherit'}}><span style={{fontSize:22}}>{icon}</span><span style={{fontSize:11,fontWeight:700,color:c,textAlign:'center'}}>{label}</span></button>;
+}
+
+/* ═══════════════════════════════════════
+   ADD MANUAL SCREEN
+═══════════════════════════════════════ */
+const SUGG=[{n:'Spotify',i:'🎵',cat:'Giải trí & OTT',p:59000},{n:'Netflix',i:'🎬',cat:'Giải trí & OTT',p:79000},{n:'iCloud',i:'☁️',cat:'App Store',p:19000},{n:'YouTube Premium',i:'▶️',cat:'Giải trí & OTT',p:79000},{n:'Duolingo Plus',i:'🦉',cat:'Học tập',p:99000},{n:'Canva Pro',i:'🎨',cat:'Năng suất',p:199000},{n:'Notion Pro',i:'📝',cat:'Năng suất',p:45000}];
+const CYCLES_L=['Hàng tuần','Hàng tháng','Hàng quý','Hàng năm'];
+const PMTS=['Ví MoMo','Visa/Mastercard','Ngân hàng','Tiền mặt','Khác'];
+
+function AddManualScreen({back}){
+  const [f,setF]=useState({name:'',icon:'📦',cat:'Giải trí & OTT',price:'',cycle:'Hàng tháng',date:'2026-06-01',remind:'2 ngày',pmt:'Ví MoMo',note:''});
+  const [errs,setErrs]=useState({});
+  const [sugg,setSugg]=useState([]);
+  const [done,setDone]=useState(false);
+  const set=(k,v)=>setF(p=>({...p,[k]:v}));
+  const onName=v=>{set('name',v);setSugg(v.length>1?SUGG.filter(s=>s.n.toLowerCase().includes(v.toLowerCase())):[])};
+  const pick=s=>{setF(p=>({...p,name:s.n,icon:s.i,cat:s.cat,price:String(s.p)}));setSugg([])};
+  const save=()=>{
+    const e={};
+    if(!f.name.trim())e.name='Nhập tên dịch vụ';
+    if(!f.price||isNaN(+f.price))e.price='Nhập số tiền hợp lệ';
+    if(!f.date)e.date='Chọn ngày gia hạn';
+    setErrs(e);if(!Object.keys(e).length)setDone(true);
+  };
+  if(done) return (
+    <div className="screen" style={{background:'#fff'}}>
+      <div style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:40,textAlign:'center'}}>
+        <div style={{width:80,height:80,borderRadius:24,background:'var(--ok-bg)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:40,marginBottom:20}}>✅</div>
+        <h2 style={{fontSize:22,fontWeight:800,marginBottom:10}}>Đã thêm {f.name}!</h2>
+        <p style={{fontSize:14,color:'var(--t2)',lineHeight:1.6,marginBottom:8}}>Sẽ nhắc bạn trước <strong>{f.remind}</strong> vào ngày <strong>{new Date(f.date).toLocaleDateString('vi-VN')}</strong></p>
+        {f.price&&<p style={{fontSize:13,color:'var(--t3)',marginBottom:30}}>{(+f.price).toLocaleString('vi-VN')}đ/{f.cycle.toLowerCase()}</p>}
+        <button onClick={back} className="btn btn-p" style={{width:200}}>Về trang chủ</button>
+      </div>
+    </div>
+  );
+  return (
+    <div className="screen">
+      <div className="topbar"><button className="back" onClick={back}>←</button><h1 style={{fontSize:17,fontWeight:700}}>Thêm Subscription</h1></div>
+      <div className="scroll" style={{paddingBottom:100}}>
+        <div style={{padding:'20px 16px',display:'flex',flexDirection:'column',gap:18}}>
+          {/* Name */}
+          <div>
+            <div style={{fontSize:13,fontWeight:700,color:'var(--t2)',marginBottom:8}}>Tên dịch vụ *</div>
+            <div style={{display:'flex',gap:10}}>
+              <div style={{width:48,height:48,borderRadius:12,fontSize:24,background:'var(--bg)',border:'1.5px solid var(--bd)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>{f.icon}</div>
+              <div style={{flex:1,position:'relative'}}>
+                <input className={`inp ${errs.name?'err':''}`} value={f.name} onChange={e=>onName(e.target.value)} placeholder="VD: Spotify, iCloud..."/>
+                {sugg.length>0&&(
+                  <div style={{position:'absolute',top:'100%',left:0,right:0,background:'#fff',borderRadius:12,zIndex:10,boxShadow:'var(--sh)',border:'1px solid var(--bd)',marginTop:4,overflow:'hidden'}}>
+                    {sugg.map(s=>(
+                      <button key={s.n} onClick={()=>pick(s)} style={{width:'100%',padding:'12px 14px',border:'none',background:'none',display:'flex',alignItems:'center',gap:12,cursor:'pointer',textAlign:'left',fontFamily:'inherit',borderBottom:'1px solid var(--bd)'}}>
+                        <span style={{fontSize:20}}>{s.i}</span>
+                        <div><div style={{fontSize:14,fontWeight:600}}>{s.n}</div><div style={{fontSize:11,color:'var(--t3)'}}>{s.cat} · {s.p.toLocaleString('vi-VN')}đ/tháng</div></div>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+            {errs.name&&<div style={{fontSize:11,color:'var(--err)',marginTop:6}}>{errs.name}</div>}
+          </div>
+          {/* Category */}
+          <div>
+            <div style={{fontSize:13,fontWeight:700,color:'var(--t2)',marginBottom:8}}>Danh mục</div>
+            <div className="chips">{['App Store','Giải trí & OTT','Game','Học tập','Năng suất','Gia đình'].map(c=><button key={c} className={`chip ${f.cat===c?'on':''}`} onClick={()=>set('cat',c)} style={{fontSize:12}}>{c}</button>)}</div>
+          </div>
+          {/* Price */}
+          <div>
+            <div style={{fontSize:13,fontWeight:700,color:'var(--t2)',marginBottom:8}}>Số tiền *</div>
+            <input className={`inp ${errs.price?'err':''}`} value={f.price} onChange={e=>set('price',e.target.value)} placeholder="VD: 59000" type="number"/>
+            {errs.price&&<div style={{fontSize:11,color:'var(--err)',marginTop:6}}>{errs.price}</div>}
+            {f.price&&!isNaN(+f.price)&&<div style={{fontSize:12,color:'var(--t3)',marginTop:6}}>≈ {(+f.price).toLocaleString('vi-VN')}đ</div>}
+          </div>
+          {/* Cycle */}
+          <div>
+            <div style={{fontSize:13,fontWeight:700,color:'var(--t2)',marginBottom:8}}>Chu kỳ *</div>
+            <div className="chips">{CYCLES_L.map(c=><button key={c} className={`chip ${f.cycle===c?'on':''}`} onClick={()=>set('cycle',c)} style={{fontSize:11}}>{c}</button>)}</div>
+          </div>
+          {/* Date */}
+          <div>
+            <div style={{fontSize:13,fontWeight:700,color:'var(--t2)',marginBottom:8}}>Ngày gia hạn tiếp *</div>
+            <input className={`inp ${errs.date?'err':''}`} type="date" value={f.date} onChange={e=>set('date',e.target.value)}/>
+            {errs.date&&<div style={{fontSize:11,color:'var(--err)',marginTop:6}}>{errs.date}</div>}
+          </div>
+          {/* Reminder */}
+          <div>
+            <div style={{fontSize:13,fontWeight:700,color:'var(--t2)',marginBottom:8}}>Nhắc nhở trước</div>
+            <div className="chips">{['1 ngày','2 ngày','3 ngày','7 ngày'].map(r=><button key={r} className={`chip ${f.remind===r?'on':''}`} onClick={()=>set('remind',r)} style={{fontSize:12}}>{r}</button>)}</div>
+          </div>
+          {/* Payment */}
+          <div>
+            <div style={{fontSize:13,fontWeight:700,color:'var(--t2)',marginBottom:8}}>Phương thức thanh toán</div>
+            <select className="inp" value={f.pmt} onChange={e=>set('pmt',e.target.value)} style={{cursor:'pointer'}}>
+              {PMTS.map(p=><option key={p}>{p}</option>)}
+            </select>
+            {f.pmt!=='Ví MoMo'&&(
+              <div style={{marginTop:10,background:'linear-gradient(135deg,#eff6ff,#dbeafe)',borderRadius:12,padding:14,border:'1.5px solid #bfdbfe',display:'flex',gap:10}}>
+                <span style={{fontSize:20}}>💡</span>
+                <div>
+                  <div style={{fontSize:13,fontWeight:700,color:'#1d4ed8'}}>Thanh toán {f.name||'dịch vụ này'} qua MoMo</div>
+                  <div style={{fontSize:12,color:'#3b82f6',marginTop:4}}>Để nhắc tự động & theo dõi chính xác hơn</div>
+                  <button style={{marginTop:8,background:'#3b82f6',color:'#fff',border:'none',borderRadius:8,padding:'7px 12px',fontSize:12,fontWeight:700,cursor:'pointer',fontFamily:'inherit'}}>Thiết lập qua MoMo →</button>
+                </div>
+              </div>
+            )}
+          </div>
+          {/* Note */}
+          <div>
+            <div style={{fontSize:13,fontWeight:700,color:'var(--t2)',marginBottom:8}}>Ghi chú</div>
+            <textarea className="inp" value={f.note} onChange={e=>set('note',e.target.value)} placeholder="VD: Tài khoản gia đình, chia với 2 người..." rows={3} maxLength={500} style={{resize:'none'}}/>
+            <div style={{fontSize:11,color:'var(--t3)',textAlign:'right',marginTop:4}}>{f.note.length}/500</div>
+          </div>
+        </div>
+      </div>
+      <div style={{position:'absolute',bottom:0,left:0,right:0,padding:'12px 16px 20px',background:'#fff',borderTop:'1px solid var(--bd)'}}>
+        <button className="btn btn-p" onClick={save}>💾 Lưu Subscription</button>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════
+   QUICK ADD SCREEN
+═══════════════════════════════════════ */
+function QuickAddScreen({back}){
+  const [items,setItems]=useState(DETECTED);
+  const [conf,setConf]=useState(null);
+  const [Toast,show]=useToast();
+  const visible=items.filter(i=>!i.excl);
+  const allDone=visible.every(i=>i.added||i.excl);
+  const doAdd=item=>setConf(item);
+  const confirm=()=>{
+    setItems(p=>p.map(i=>i.id===conf.id?{...i,added:true}:i));
+    show(`✅ Đã thêm ${conf.name} vào tracker. Nhắc trước 2 ngày.`);
+    setConf(null);
+  };
+  const excl=id=>setItems(p=>p.map(i=>i.id===id?{...i,excl:true}:i));
+  return (
+    <div className="screen">
+      <div className="topbar">
+        <button className="back" onClick={back}>←</button>
+        <div><div style={{fontSize:17,fontWeight:700}}>Quick Add</div><div style={{fontSize:11,color:'var(--t3)'}}>Phát hiện từ lịch sử giao dịch</div></div>
+      </div>
+      <div className="scroll" style={{paddingBottom:80}}>
+        <div style={{background:'linear-gradient(135deg,#fdf6fb,#fce4f3)',padding:'16px 20px',borderBottom:'1px solid #f9a8d4'}}>
+          <div style={{display:'flex',alignItems:'center',gap:12}}>
+            <span style={{fontSize:32}}>🔍</span>
+            <div><div style={{fontSize:14,fontWeight:700}}>MoMo tìm thấy {visible.length} subscription</div><div style={{fontSize:12,color:'var(--t2)',marginTop:3}}>Phân tích từ 6 tháng lịch sử giao dịch</div></div>
+          </div>
+        </div>
+        {allDone?(
+          <div style={{padding:'60px 20px',textAlign:'center'}}>
+            <div style={{fontSize:60,marginBottom:16}}>🎉</div>
+            <div style={{fontSize:18,fontWeight:800,marginBottom:8}}>Hoàn tất!</div>
+            <div style={{fontSize:14,color:'var(--t2)',marginBottom:24}}>Tất cả subscription đã được xử lý</div>
+            <button className="btn btn-p" onClick={back} style={{width:200}}>Về trang chủ</button>
+          </div>
+        ):(
+          <div style={{padding:16}}>
+            {visible.map(item=>(
+              <div key={item.id} style={{background:item.added?'var(--ok-bg)':'#fff',borderRadius:16,padding:14,border:`1.5px solid ${item.added?'#a7f3d0':'var(--bd)'}`,boxShadow:'var(--sh-sm)',marginBottom:12}}>
+                <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:item.added?0:12}}>
+                  <Avatar icon={item.icon} bg={item.bg} size={46}/>
+                  <div style={{flex:1}}>
+                    <div style={{fontSize:14,fontWeight:700}}>{item.name}</div>
+                    {item.added?<div style={{fontSize:12,color:'#065f46',marginTop:3}}>✓ Đã thêm vào tracker</div>:<div style={{fontSize:11,color:'var(--t3)',marginTop:2}}>{item.cat}</div>}
+                  </div>
+                  {item.added?<span style={{fontSize:20}}>✅</span>:<span className={`badge ${item.conf==='high'?'bg':'bb'}`} style={{fontSize:9}}>{item.conf==='high'?'✓ Chắc chắn':'~ Có thể'}</span>}
+                </div>
+                {!item.added&&(
+                  <>
+                    <div style={{background:'var(--bg)',borderRadius:10,padding:'10px 12px',display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:8,marginBottom:12}}>
+                      {[['Số tiền',fmt(item.amt)],['Chu kỳ',item.freq],['Lần cuối',fmtDate(item.last)]].map(([l,v])=>(
+                        <div key={l} style={{textAlign:'center'}}><div style={{fontSize:9,color:'var(--t3)',marginBottom:3}}>{l}</div><div style={{fontSize:11,fontWeight:700}}>{v}</div></div>
+                      ))}
+                    </div>
+                    <div style={{display:'flex',gap:8}}>
+                      <button onClick={()=>doAdd(item)} style={{flex:2,background:'var(--pink-g)',border:'none',borderRadius:10,padding:10,color:'#fff',fontSize:13,fontWeight:700,cursor:'pointer',fontFamily:'inherit',boxShadow:'0 2px 8px rgba(215,47,139,.3)'}}>+ Thêm vào Tracker</button>
+                      <button onClick={()=>excl(item.id)} style={{flex:1,background:'var(--bg)',border:'1.5px solid var(--bd)',borderRadius:10,padding:10,color:'var(--t3)',fontSize:12,fontWeight:600,cursor:'pointer',fontFamily:'inherit'}}>Không phải sub</button>
+                    </div>
+                  </>
+                )}
+              </div>
+            ))}
+            {items.filter(i=>i.excl).map(item=>(
+              <div key={item.id} style={{background:'#f9fafb',borderRadius:12,padding:'10px 14px',display:'flex',alignItems:'center',gap:10,marginBottom:6,opacity:.5}}>
+                <span style={{fontSize:20}}>{item.icon}</span>
+                <span style={{fontSize:13,color:'var(--t3)'}}>{item.name}</span>
+                <span style={{fontSize:11,color:'var(--t3)',marginLeft:'auto'}}>Đã bỏ qua</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+      {conf&&(
+        <div className="overlay" onClick={()=>setConf(null)}>
+          <div className="sheet" onClick={e=>e.stopPropagation()}>
+            <div className="shandle"/>
+            <div style={{display:'flex',alignItems:'center',gap:14,marginBottom:20}}>
+              <Avatar icon={conf.icon} bg={conf.bg} size={52}/>
+              <div><div style={{fontSize:18,fontWeight:800}}>{conf.name}</div><div style={{fontSize:12,color:'var(--t3)',marginTop:2}}>{conf.cat}</div></div>
+            </div>
+            <div style={{background:'var(--bg)',borderRadius:12,padding:14,marginBottom:16}}>
+              {[['Số tiền',fmt(conf.amt)],['Chu kỳ',conf.freq],['Lần gần nhất',fmtDate(conf.last)],['Nhắc trước','2 ngày']].map(([l,v])=>(
+                <div key={l} style={{display:'flex',justifyContent:'space-between',padding:'7px 0',borderBottom:'1px solid var(--bd)'}}>
+                  <span style={{fontSize:12,color:'var(--t3)'}}>{l}</span>
+                  <span style={{fontSize:13,fontWeight:700}}>{v}</span>
+                </div>
+              ))}
+            </div>
+            <div style={{display:'flex',gap:10}}>
+              <button onClick={()=>setConf(null)} className="btn btn-g" style={{flex:1}}>Chỉnh sửa</button>
+              <button onClick={confirm} className="btn btn-p" style={{flex:2}}>✓ Xác nhận tạo card</button>
+            </div>
+          </div>
+        </div>
+      )}
+      {Toast}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════
+   RENDER
+═══════════════════════════════════════ */
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
