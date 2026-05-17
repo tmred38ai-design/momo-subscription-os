@@ -261,7 +261,7 @@ function HomeScreen({nav}){
             </div>
           </div>
           <div style={{position:'relative'}}>
-            <button style={{background:'rgba(255,255,255,.2)',border:'none',borderRadius:10,width:38,height:38,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',fontSize:18}}>🔔</button>
+            <button onClick={()=>show('📢 Bạn có 3 thông báo chưa đọc')} style={{background:'rgba(255,255,255,.2)',border:'none',borderRadius:10,width:38,height:38,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',fontSize:18}}>🔔</button>
             {activeAlerts.length>0&&<span style={{position:'absolute',top:4,right:4,background:'#ff3b30',color:'#fff',borderRadius:'50%',width:16,height:16,fontSize:9,fontWeight:800,display:'flex',alignItems:'center',justifyContent:'center',border:'1.5px solid #fff'}}>{activeAlerts.length}</span>}
           </div>
         </div>
@@ -286,7 +286,7 @@ function HomeScreen({nav}){
                   <div style={{fontSize:13,fontWeight:700}}>{a.title}</div>
                   <div style={{fontSize:12,color:'var(--t2)',marginTop:3,lineHeight:1.4}}>{a.desc}</div>
                   <div style={{display:'flex',gap:8,marginTop:10}}>
-                    <button onClick={()=>a.subId?nav('detail',{subId:a.subId}):show('Đang xử lý...')} style={{background:a.clr,color:'#fff',border:'none',borderRadius:8,padding:'6px 12px',fontSize:12,fontWeight:700,cursor:'pointer',fontFamily:'inherit'}}>{a.cta}</button>
+                    <button onClick={()=>{if(a.subId)nav('detail',{subId:a.subId});else if(a.type==='new')nav('quickAdd');else if(a.type==='trial')nav('quickAdd');else show('Đang mở...')}} style={{background:a.clr,color:'#fff',border:'none',borderRadius:8,padding:'6px 12px',fontSize:12,fontWeight:700,cursor:'pointer',fontFamily:'inherit'}}>{a.cta}</button>
                     <button onClick={()=>setDismissed(p=>[...p,a.id])} style={{background:'transparent',color:'var(--t3)',border:'none',fontSize:12,cursor:'pointer',fontFamily:'inherit',padding:'6px 8px'}}>Bỏ qua</button>
                   </div>
                 </div>
@@ -313,7 +313,7 @@ function HomeScreen({nav}){
                   <div style={{fontSize:13,fontWeight:700}}>{s.name}</div>
                   <div style={{fontSize:12,fontWeight:800,color:'var(--pink)',marginTop:2}}>{fmt(s.price)}</div>
                   <div style={{fontSize:11,color:'var(--t3)',marginTop:4}}>{d===0?'Hôm nay':d===1?'Ngày mai':`Còn ${d} ngày`}</div>
-                  {!afford&&<button style={{marginTop:10,width:'100%',padding:'6px',background:'var(--pink)',color:'#fff',border:'none',borderRadius:8,fontSize:11,fontWeight:700,cursor:'pointer',fontFamily:'inherit'}}>Nạp tiền</button>}
+                  {!afford&&<div onClick={e=>{e.stopPropagation();show('💳 Đang mở màn hình nạp tiền MoMo...')}} style={{marginTop:10,width:'100%',padding:'6px',background:'var(--pink)',color:'#fff',borderRadius:8,fontSize:11,fontWeight:700,cursor:'pointer',textAlign:'center'}}>Nạp tiền</div>}
                 </button>
               );
             })}
@@ -634,7 +634,7 @@ function CalendarScreen({nav}){
             <div>
               <div style={{fontSize:14,fontWeight:700,color:'#92400e'}}>Cần chuẩn bị {fmt(needed7)} trong 7 ngày tới</div>
               <div style={{fontSize:12,color:'#b45309',marginTop:3}}>Ví có {fmt(BALANCE)} · Thiếu {fmt(shortfall)}</div>
-              <button style={{marginTop:10,background:'#f59e0b',color:'#fff',border:'none',borderRadius:8,padding:'7px 14px',fontSize:12,fontWeight:700,cursor:'pointer',fontFamily:'inherit'}}>Nạp tiền ngay</button>
+              <button onClick={()=>show('💳 Đang mở màn hình nạp tiền MoMo...')} style={{marginTop:10,background:'#f59e0b',color:'#fff',border:'none',borderRadius:8,padding:'7px 14px',fontSize:12,fontWeight:700,cursor:'pointer',fontFamily:'inherit'}}>Nạp tiền ngay</button>
             </div>
           </div>
         )}
@@ -740,7 +740,7 @@ function DetailScreen({back,params}){
             <div style={{background:'#fff7ed',border:'1.5px solid #fed7aa',borderRadius:12,padding:'12px 14px',display:'flex',alignItems:'center',gap:10}}>
               <span style={{fontSize:20}}>⚠️</span>
               <div style={{flex:1}}><div style={{fontSize:13,fontWeight:700,color:'#92400e'}}>Ví không đủ tiền</div><div style={{fontSize:12,color:'#b45309'}}>Còn {fmt(BALANCE)}, cần thêm {fmt(sub.price-BALANCE)}</div></div>
-              <button style={{background:'#f59e0b',color:'#fff',border:'none',borderRadius:8,padding:'7px 12px',fontSize:12,fontWeight:700,cursor:'pointer',fontFamily:'inherit'}}>Nạp tiền</button>
+              <button onClick={()=>show('💳 Đang mở màn hình nạp tiền MoMo...')} style={{background:'#f59e0b',color:'#fff',border:'none',borderRadius:8,padding:'7px 12px',fontSize:12,fontWeight:700,cursor:'pointer',fontFamily:'inherit'}}>Nạp tiền</button>
             </div>
           )}
           {hasAnomaly&&!locked&&(
@@ -782,7 +782,7 @@ function DetailScreen({back,params}){
               <div style={{fontSize:12,color:'var(--t3)',marginBottom:6}}>Nguồn thanh toán</div>
               <div style={{display:'flex',alignItems:'center',justifyContent:'space-between'}}>
                 <span style={{fontSize:14,fontWeight:600}}>{sub.src}</span>
-                <button style={{background:'var(--bg)',border:'1px solid var(--bd)',borderRadius:8,padding:'5px 10px',fontSize:11,cursor:'pointer',color:'var(--pink)',fontWeight:600,fontFamily:'inherit'}}>Đổi nguồn</button>
+                <button onClick={()=>show('💳 Chọn nguồn tiền: Ví MoMo / Ngân hàng liên kết')} style={{background:'var(--bg)',border:'1px solid var(--bd)',borderRadius:8,padding:'5px 10px',fontSize:11,cursor:'pointer',color:'var(--pink)',fontWeight:600,fontFamily:'inherit'}}>Đổi nguồn</button>
               </div>
             </div>
           </div>
@@ -960,7 +960,7 @@ function AddManualScreen({back}){
                 <div>
                   <div style={{fontSize:13,fontWeight:700,color:'#1d4ed8'}}>Thanh toán {f.name||'dịch vụ này'} qua MoMo</div>
                   <div style={{fontSize:12,color:'#3b82f6',marginTop:4}}>Để nhắc tự động & theo dõi chính xác hơn</div>
-                  <button style={{marginTop:8,background:'#3b82f6',color:'#fff',border:'none',borderRadius:8,padding:'7px 12px',fontSize:12,fontWeight:700,cursor:'pointer',fontFamily:'inherit'}}>Thiết lập qua MoMo →</button>
+                  <button onClick={()=>show('🔗 Mở hướng dẫn đổi PTTT sang MoMo trên App Store / Google Play')} style={{marginTop:8,background:'#3b82f6',color:'#fff',border:'none',borderRadius:8,padding:'7px 12px',fontSize:12,fontWeight:700,cursor:'pointer',fontFamily:'inherit'}}>Thiết lập qua MoMo →</button>
                 </div>
               </div>
             )}
